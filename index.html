@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="sr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Servisna Kartica Vozila</title>
+    <style>
+        body { font-family: 'Segoe UI', Arial, sans-serif; background: #eef2f5; margin: 0; padding: 12px; color: #333; }
+        .card { background: #fff; border-radius: 12px; padding: 16px; margin-bottom: 15px; box-shadow: 0 4px 10px rgba(0,0,0,0.05); }
+        h2 { color: #1a56a7; margin-top: 0; font-size: 20px; border-bottom: 2px solid #eef2f5; padding-bottom: 8px; }
+        h3 { color: #0056b3; margin-top: 15px; font-size: 15px; border-left: 4px solid #0056b3; padding-left: 8px; }
+        .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+        .chk-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 4px; background: #fff; padding: 8px; border-radius: 6px; border: 1px solid #ccc; }
+        .chk-grid label { font-weight: normal !important; margin: 0 !important; cursor: pointer; }
+        .info-box { background: #f8fafd; padding: 12px; border-radius: 8px; border: 1px solid #e1e8ed; margin-bottom: 10px; }
+        .info-box span { font-weight: bold; display: block; font-size: 0.8em; color: #0056b3; text-transform: uppercase; margin-bottom: 4px; }
+        label { font-size: 0.85em; font-weight: bold; color: #444; display: block; margin-top: 8px; }
+        input, textarea { width: 100%; padding: 10px; margin-top: 3px; border: 1px solid #ccc; border-radius: 6px; box-sizing: border-box; font-size: 15px; }
+        button { background: #28a745; color: white; font-weight: bold; border: none; padding: 12px; border-radius: 6px; cursor: pointer; margin-top: 15px; font-size: 16px; width: 100%; }
+        .admin-btn { background: #4a5568; font-size: 12px; padding: 6px 12px; margin-bottom: 10px; width: auto; float: right; color: white; border: none; border-radius: 4px; }
+        .admin-only { display: none; background: #fff8e6; border: 1px solid #ffe8b3; }
+        .history-item { border-bottom: 2px dashed #cbd5e0; padding-bottom: 12px; margin-bottom: 12px; }
+        .history-item:last-child { border-bottom: none; }
+        .owner-card { background: #e2e8f0; padding: 10px; border-radius: 6px; margin-bottom: 10px; border-left: 4px solid #4a5568; font-size: 0.9em; }
+    </style>
+</head>
+<body>
+
+    <button class="admin-btn" onclick="toggleAdmin()">⚙️ Unos Servisa (Majstor)</button>
+    <div style="clear:both;"></div>
+
+    <div class="card">
+        <h2>🚗 Servisni Karton #<span id="vehicle-id">---</span></h2>
+        <div id="vehicle-info" style="font-weight:bold; margin-bottom:10px; color:#2d3748;"></div>
+        <div id="client-view">Učitavanje servisne istorije...</div>
+    </div>
+
+    <!-- FORMA ZA UNOS -->
+    <div id="admin-form" class="card admin-only">
+        <h2>🔧 Novi Unos Servisa</h2>
+        <form id="service-form">
+            <label>Auto (Marka / Model / Tablice):</label>
+            <input type="text" id="auto" placeholder="Unosi se samo prvi put (npr. Golf 7 NK CG123)">
+            
+            <label>Broj Šasije (VIN) - Neobavezno:</label>
+            <input type="text" id="brojSasije" placeholder="WVWZZZ...">
+
+            <!-- PRIVATNI PODACI O VLASNIKU -->
+            <div style="background:#f0f4f8; padding:8px; border-radius:6px; margin-top:8px;">
+                <label style="margin-top:0;">Ime i Prezime vlasnika (Privatno):</label>
+                <input type="text" id="imeVlasnika" placeholder="npr. Petar Petrović">
+
+                <label>Broj Telefona vlasnika (Privatno):</label>
+                <input type="text" id="telefonVlasnika" placeholder="npr. 067123456">
+            </div>
+
+            <label>Kilometraža vozila (km):</label>
+            <input type="number" id="kilometraza" placeholder="Preskoči ako radiš samo klimu">
+
+            <!-- 1. KLIMA -->
+            <h3>❄️ 1. Auto Klima Servis</h3>
+            <div class="grid">
+                <div><label>Tip Freona:</label><input type="text" id="klimaGas" value="R134a"></div>
+                <div><label>Tip Ulja:</label><input type="text" id="klimaUljeTip" value="PAG 46"></div>
+                <div><label>Rekuperisano (g):</label><input type="number" id="freonIzvuceno" placeholder="0"></div>
+                <div><label>Napunjeno (g):</label><input type="number" id="freonNapunjen" placeholder="0"></div>
+                <div><label>Ulje Izvučeno (ml):</label><input type="number" id="uljeKlimaIzvuceno" placeholder="0"></div>
+                <div><label>Ulje Vraćeno (ml):</label><input type="number" id="uljeKlimaVraceno" placeholder="0"></div>
+                <div><label>Spoljna Temp (°C):</label><input type="number" id="tempSpoljna" placeholder="25"></div>
+                <div><label>Izduvna Temp (°C):</label><input type="number" id="tempIzduvna" placeholder="5"></div>
+            </div>
+            <label>Klima - Opis radova i delova:</label>
+            <textarea id="klimaOpis" rows="2" placeholder="Kompresor, zaptivke, vakuum test..."></textarea>
+
+            <!-- 2. MALI I VELIKI SERVIS -->
+            <h3>🛠️ 2. Mali i Veliki Servis</h3>
+            <label>Motorno Ulje (Gradacija / Marka):</label>
+            <input type="text" id="motornoUlje" placeholder="npr. 5W30 Castrol Edge">
+
+            <label>Mali Servis (Štrikiraj zamenjeno):</label>
+            <div class="chk-grid">
+                <label><input type="checkbox" class="chk-filter" value="Filter ulja"> Filter ulja</label>
+                <label><input type="checkbox" class="chk-filter" value="Filter vazduha"> Filter vazduha</label>
+                <label><input type="checkbox" class="chk-filter" value="Filter goriva"> Filter goriva</label>
+                <label><input type="checkbox" class="chk-filter" value="Filter kabine"> Filter kabine</label>
+            </div>
+
+            <label>Veliki Servis (Štrikiraj zamenjeno):</label>
+            <div class="chk-grid">
+                <label><input type="checkbox" class="chk-filter" value="Set zupčenja"> Set zupčenja/lanac</label>
+                <label><input type="checkbox" class="chk-filter" value="Vodena pumpa"> Vodena pumpa</label>
+                <label><input type="checkbox" class="chk-filter" value="PK kaiš/španeri"> PK kaiš / španeri</label>
+            </div>
+
+            <label>Napomena za servis motora (Opciono):</label>
+            <input type="text" id="filteriDodatno" placeholder="npr. Continental set, Champion filteri...">
+
+            <!-- 3. SERVIS MENJAČA I OSTALO -->
+            <h3>⚙️ 3. Servis Menjača i Ostala Mehanika</h3>
+            <label>Ulje i Filter za Menjač:</label>
+            <input type="text" id="menjacUlje" placeholder="ATF DSG / ZF 8HP, količina 6L">
+            <label>Radovi na Menjaču (Ispiranje / Adaptacija):</label>
+            <textarea id="menjacOpis" rows="2" placeholder="Zamena filtera, kartera, adaptacija..."></textarea>
+            <label>Ostala Mehanika (Kočnice, Trap, Dijagnostika):</label>
+            <textarea id="mehanikaOpis" rows="2" placeholder="Prednje pločice, spona, elektrika..."></textarea>
+
+            <button type="submit" id="save-btn">SAČUVAJ SERVIS U BAZU</button>
+        </form>
+    </div>
+
+    <script>
+        // UBACI SVOJ GOOGLE APPS SCRIPT URL
+        const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyx7QerkeqAwK0BkossiokOXQkRZFmKZZd_o2Sun0mtsBaLNV17BDMlEC7O_bPrBgzwjw/exec";
+
+        const urlParams = new URLSearchParams(window.location.search);
+        const vehicleId = urlParams.get('id') || '1001';
+        const isAdmin = urlParams.get('admin') === '1';
+
+        document.getElementById('vehicle-id').innerText = vehicleId;
+
+        // Ako nisi admin, sakrij dugme za unos
+        if (!isAdmin) {
+            document.querySelector('.admin-btn').style.display = 'none';
+        }
+
+        function loadServices() {
+            fetch(`${SCRIPT_URL}?id=${vehicleId}${isAdmin ? '&admin=1' : ''}`)
+            .then(res => res.json())
+            .then(data => {
+                let html = "";
+                if (!data || data.length === 0) {
+                    html = "<p style='color:#777;'>Nema zabeleženih servisa za ovaj QR kod.</p>";
+                } else {
+                    const firstRecord = data[0];
+                    let ownerInfo = "";
+                    
+                    // Prikaz vlasnika samo ako si u logovan kao admin (&admin=1)
+                    if (firstRecord.imeVlasnika || firstRecord.telefonVlasnika) {
+                        ownerInfo = `<div class="owner-card">
+                            👤 <b>Vlasnik:</b> ${firstRecord.imeVlasnika || '-'} | 📞 <b>Tel:</b> ${firstRecord.telefonVlasnika || '-'}
+                        </div>`;
+                    }
+
+                    if (firstRecord.auto || firstRecord.brojSasije || ownerInfo) {
+                        document.getElementById('vehicle-info').innerHTML = 
+                            `${ownerInfo}Vozilo: ${firstRecord.auto || '-'} ${firstRecord.brojSasije ? '<br><small style="color:#666;">Šasija: ' + firstRecord.brojSasije + '</small>' : ''}`;
+                    }
+
+                    const latestKlima = [...data].reverse().find(d => d.freonNapunjen || d.klimaOpis);
+                    const latestMotor = [...data].reverse().find(d => d.motornoUlje || d.filteriVelikiServis);
+                    const latestMenjacOrMehanika = [...data].reverse().find(d => d.menjacUlje || d.menjacOpis || d.mehanikaOpis);
+
+                    // 1. KARTICA: SERVIS AUTO KLIME
+                    if (latestKlima) {
+                        html += `<div class="info-box">
+                            <span>❄️ POSLEDNJI SERVIS AUTO KLIME (${latestKlima.datum})</span>
+                            Freon (${latestKlima.klimaGas || 'R134a'}): <b>${latestKlima.freonNapunjen || 0}g</b> napunjeno (Izvučeno: ${latestKlima.freonIzvuceno || 0}g)<br>
+                            Ulje (${latestKlima.klimaUljeTip || 'PAG 46'}): <b>${latestKlima.uljeKlimaVraceno || 0}ml</b> vraćeno (Izvučeno: ${latestKlima.uljeKlimaIzvuceno || 0}ml)<br>
+                            Spoljna temp: <b>${latestKlima.tempSpoljna || '-'}°C</b> | Izduvna temp: <b>${latestKlima.tempIzduvna || '-'}°C</b><br>
+                            ${latestKlima.klimaOpis ? `<div><b>Radovi:</b> ${latestKlima.klimaOpis}</div>` : ''}
+                        </div>`;
+                    }
+
+                    // 2. KARTICA: MALI I VELIKI SERVIS
+                    if (latestMotor) {
+                        html += `<div class="info-box">
+                            <span>🛠️ POSLEDNJI MALI / VELIKI SERVIS (${latestMotor.datum})</span>
+                            Kilometraža: <b>${latestMotor.kilometraza ? latestMotor.kilometraza + ' km' : '-'}</b><br>
+                            Motorno ulje: <b>${latestMotor.motornoUlje || '-'}</b><br>
+                            ${latestMotor.filteriVelikiServis ? `<div><b>Zamenjeno:</b> ${latestMotor.filteriVelikiServis}</div>` : ''}
+                        </div>`;
+                    }
+
+                    // 3. KARTICA: OSTALE POPRAVKE I MENJAČ
+                    if (latestMenjacOrMehanika) {
+                        html += `<div class="info-box">
+                            <span>⚙️ MENJAČ I OSTALA MEHANIKA (${latestMenjacOrMehanika.datum})</span>
+                            Kilometraža: <b>${latestMenjacOrMehanika.kilometraza ? latestMenjacOrMehanika.kilometraza + ' km' : '-'}</b><br>
+                            ${latestMenjacOrMehanika.menjacUlje ? `<div><b>Menjač ulje:</b> ${latestMenjacOrMehanika.menjacUlje}</div>` : ''}
+                            ${latestMenjacOrMehanika.menjacOpis ? `<div><b>Menjač detalji:</b> ${latestMenjacOrMehanika.menjacOpis}</div>` : ''}
+                            ${latestMenjacOrMehanika.mehanikaOpis ? `<div><b>Mehanika/Ostalo:</b> ${latestMenjacOrMehanika.mehanikaOpis}</div>` : ''}
+                        </div>`;
+                    }
+
+                    // 4. KARTICA: KOMPLETNA SERVISNA ISTORIJA (HRONOLOŠKI)
+                    html += `<h3 style="margin-top:20px;">📜 Kompletna Servisna Istorija</h3>`;
+                    [...data].reverse().forEach(item => {
+                        html += `<div class="history-item">
+                            <p style="margin: 4px 0;"><strong>📅 ${item.datum}</strong> ${item.kilometraza ? `| 📍 <strong>${item.kilometraza} km</strong>` : ''}</p>
+                            <div style="font-size:0.9em; color:#444;">
+                                ${item.freonNapunjen ? `• Klima: Napunjeno ${item.freonNapunjen}g (${item.klimaGas || 'R134a'})<br>` : ''}
+                                ${item.motornoUlje ? `• Motor: Ulje ${item.motornoUlje}<br>` : ''}
+                                ${item.filteriVelikiServis ? `• Servis motora: ${item.filteriVelikiServis}<br>` : ''}
+                                ${item.menjacUlje ? `• Menjač: ${item.menjacUlje}<br>` : ''}
+                                ${item.menjacOpis ? `• Menjač detalji: ${item.menjacOpis}<br>` : ''}
+                                ${item.mehanikaOpis ? `• Ostali radovi: ${item.mehanikaOpis}<br>` : ''}
+                                ${item.klimaOpis ? `• Klima detalji: ${item.klimaOpis}<br>` : ''}
+                            </div>
+                        </div>`;
+                    });
+                }
+                document.getElementById('client-view').innerHTML = html;
+            });
+        }
+
+        document.getElementById('service-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            const btn = document.getElementById('save-btn');
+            btn.innerText = "Čuvanje...";
+            btn.disabled = true;
+
+            let selektovaniRadovi = [];
+            document.querySelectorAll('.chk-filter:checked').forEach(chk => {
+                selektovaniRadovi.push(chk.value);
+            });
+            const dodatnoText = document.getElementById('filteriDodatno').value;
+            if (dodatnoText) {
+                selektovaniRadovi.push(dodatnoText);
+            }
+
+            const payload = {
+                qrKod: vehicleId,
+                auto: document.getElementById('auto').value,
+                brojSasije: document.getElementById('brojSasije').value,
+                kilometraza: document.getElementById('kilometraza').value,
+                klimaGas: document.getElementById('klimaGas').value,
+                klimaUljeTip: document.getElementById('klimaUljeTip').value,
+                freonIzvuceno: document.getElementById('freonIzvuceno').value,
+                freonNapunjen: document.getElementById('freonNapunjen').value,
+                uljeKlimaIzvuceno: document.getElementById('uljeKlimaIzvuceno').value,
+                uljeKlimaVraceno: document.getElementById('uljeKlimaVraceno').value,
+                tempSpoljna: document.getElementById('tempSpoljna').value,
+                tempIzduvna: document.getElementById('tempIzduvna').value,
+                klimaOpis: document.getElementById('klimaOpis').value,
+                motornoUlje: document.getElementById('motornoUlje').value,
+                filteriVelikiServis: selektovaniRadovi.join(', '),
+                menjacUlje: document.getElementById('menjacUlje').value,
+                menjacOpis: document.getElementById('menjacOpis').value,
+                mehanikaOpis: document.getElementById('mehanikaOpis').value,
+                imeVlasnika: document.getElementById('imeVlasnika').value,
+                telefonVlasnika: document.getElementById('telefonVlasnika').value
+            };
+
+            fetch(SCRIPT_URL, {
+                method: "POST",
+                body: JSON.stringify(payload)
+            })
+            .then(res => res.json())
+            .then(res => {
+                alert("Servis je uspešno sačuvan!");
+                document.getElementById('service-form').reset();
+                document.getElementById('klimaGas').value = "R134a";
+                document.getElementById('klimaUljeTip').value = "PAG 46";
+                document.getElementById('admin-form').style.display = 'none';
+                btn.innerText = "SAČUVAJ SERVIS U BAZU";
+                btn.disabled = false;
+                loadServices();
+            });
+        });
+
+        function toggleAdmin() {
+            const form = document.getElementById('admin-form');
+            form.style.display = form.style.display === 'block' ? 'none' : 'block';
+        }
+
+        loadServices();
+    </script>
+</body>
+</html>
+
