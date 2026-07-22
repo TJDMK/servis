@@ -66,10 +66,6 @@
         .history-item:last-child {
             border-bottom: none;
         }
-        .text-muted {
-            color: #718096;
-            font-size: 0.85em;
-        }
     </style>
 </head>
 <body>
@@ -123,55 +119,52 @@
                 const latestMotor = reversedData.find(d => d.motornoUlje || d.Motorno_Ulje || d.filteriVelikiServis || d.Zamenjeni_Filteri || d.Veliki_Servis);
                 const latestMenjacOrMehanika = reversedData.find(d => d.menjacUlje || d.Ulje_Menjac || d.menjacOpis || d.Opis_Radova_Menjac || d.mehanikaOpis);
 
-                // 1. KARTICA: SERVIS AUTO KLIME
-                html += `<div class="info-box">
-                    <span>❄️ POSLJEDNJI SERVIS AUTO KLIME ${latestKlima ? '(' + formatirajDatum(latestKlima.datum || latestKlima.Datum) + ')' : ''}</span>`;
+                // 1. KARTICA: SERVIS AUTO KLIME (Prikazuje se samo ako postoji)
                 if (latestKlima) {
+                    const datumKlime = formatirajDatum(latestKlima.datum || latestKlima.Datum);
                     const gas = latestKlima.klimaGas || latestKlima.Tip_Freona || 'R134a';
                     const napunjeno = latestKlima.freonNapunjen || latestKlima.Freon_Napunjeno || 0;
                     const tempSpoljna = latestKlima.tempSpoljna || latestKlima.Spoljna_Temp || '-';
                     const tempIzduvna = latestKlima.tempIzduvna || latestKlima.Izduvna_Temp || '-';
 
-                    html += `Freon (${gas}): <b>${napunjeno}g</b> napunjeno<br>
-                             Spoljna temp: <b>${tempSpoljna}°C</b> | Izduvna temp: <b>${tempIzduvna}°C</b>`;
-                } else {
-                    html += `<p class="text-muted">Nema zabeleženog servisa klime.</p>`;
+                    html += `<div class="info-box">
+                        <span>❄️ POSLJEDNJI SERVIS AUTO KLIME ${datumKlime ? '(' + datumKlime + ')' : ''}</span>
+                        Freon (${gas}): <b>${napunjeno}g</b> napunjeno<br>
+                        Spoljna temp: <b>${tempSpoljna}°C</b> | Izduvna temp: <b>${tempIzduvna}°C</b>
+                    </div>`;
                 }
-                html += `</div>`;
 
-                // 2. KARTICA: MALI I VELIKI SERVIS
-                html += `<div class="info-box">
-                    <span>🛠️ POSLJEDNJI MALI / VELIKI SERVIS ${latestMotor ? '(' + formatirajDatum(latestMotor.datum || latestMotor.Datum) + ')' : ''}</span>`;
+                // 2. KARTICA: MALI I VELIKI SERVIS (Prikazuje se samo ako postoji)
                 if (latestMotor) {
+                    const datumMotora = formatirajDatum(latestMotor.datum || latestMotor.Datum);
                     const km = latestMotor.kilometraza || latestMotor.Kilometraža || latestMotor.Kilometraza;
                     const ulje = latestMotor.motornoUlje || latestMotor.Motorno_Ulje || '-';
                     const servisi = latestMotor.filteriVelikiServis || latestMotor.Zamenjeni_Filteri || latestMotor.Veliki_Servis;
 
-                    html += `Kilometraža: <b>${km ? km + ' km' : '-'}</b><br>
-                             Motorno ulje: <b>${ulje}</b><br>
-                             ${servisi ? `<div><b>Zamenjeno:</b> ${servisi}</div>` : ''}`;
-                } else {
-                    html += `<p class="text-muted">Nema zabeleženog redovnog servisa.</p>`;
+                    html += `<div class="info-box">
+                        <span>🛠️ POSLJEDNJI MALI / VELIKI SERVIS ${datumMotora ? '(' + datumMotora + ')' : ''}</span>
+                        Kilometraža: <b>${km ? km + ' km' : '-'}</b><br>
+                        Motorno ulje: <b>${ulje}</b><br>
+                        ${servisi ? `<div><b>Zamenjeno:</b> ${servisi}</div>` : ''}
+                    </div>`;
                 }
-                html += `</div>`;
 
-                // 3. KARTICA: OSTALE POPRAVKE I MENJAČ
-                html += `<div class="info-box">
-                    <span>⚙️ MENJAČ I OSTALA MEHANIKA ${latestMenjacOrMehanika ? '(' + formatirajDatum(latestMenjacOrMehanika.datum || latestMenjacOrMehanika.Datum) + ')' : ''}</span>`;
+                // 3. KARTICA: OSTALE POPRAVKE I MENJAČ (Prikazuje se samo ako postoji)
                 if (latestMenjacOrMehanika) {
+                    const datumMeh = formatirajDatum(latestMenjacOrMehanika.datum || latestMenjacOrMehanika.Datum);
                     const km = latestMenjacOrMehanika.kilometraza || latestMenjacOrMehanika.Kilometraža || latestMenjacOrMehanika.Kilometraza;
                     const uljeMenjac = latestMenjacOrMehanika.menjacUlje || latestMenjacOrMehanika.Ulje_Menjac;
                     const opisMenjac = latestMenjacOrMehanika.menjacOpis || latestMenjacOrMehanika.Opis_Radova_Menjac;
                     const opisMehanika = latestMenjacOrMehanika.mehanikaOpis;
 
-                    html += `Kilometraža: <b>${km ? km + ' km' : '-'}</b><br>
-                             ${uljeMenjac ? `<div><b>Menjač ulje:</b> ${uljeMenjac}</div>` : ''}
-                             ${opisMenjac ? `<div><b>Menjač detalji:</b> ${opisMenjac}</div>` : ''}
-                             ${opisMehanika ? `<div><b>Mehanika/Ostalo:</b> ${opisMehanika}</div>` : ''}`;
-                } else {
-                    html += `<p class="text-muted">Nema zabeleženih radova na menjaču/mehanici.</p>`;
+                    html += `<div class="info-box">
+                        <span>⚙️ MENJAČ I OSTALA MEHANIKA ${datumMeh ? '(' + datumMeh + ')' : ''}</span>
+                        Kilometraža: <b>${km ? km + ' km' : '-'}</b><br>
+                        ${uljeMenjac ? `<div><b>Menjač ulje:</b> ${uljeMenjac}</div>` : ''}
+                        ${opisMenjac ? `<div><b>Menjač detalji:</b> ${opisMenjac}</div>` : ''}
+                        ${opisMehanika ? `<div><b>Mehanika/Ostalo:</b> ${opisMehanika}</div>` : ''}
+                    </div>`;
                 }
-                html += `</div>`;
 
                 // 4. DUGME I SAKRIVENA HRONOLOŠKA ISTORIJA
                 html += `
